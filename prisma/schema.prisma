@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  ADMINISTRADOR
+  VENDEDOR
+}
+
+enum TipoMovimiento {
+  ENTRADA
+  SALIDA
+  AJUSTE
+}
+
+enum EstadoVenta {
+  COMPLETADA
+  ANULADA
+}
+
+enum EstadoProducto {
+  ACTIVO
+  INACTIVO
+}
+
+model Usuario {
+  id            Int          @id @default(autoincrement())
+  nombre        String
+  usuario       String       @unique
+  password      String
+  rol           Rol
+  activo        Boolean      @default(true)
+  creadoEn      DateTime     @default(now())
+  actualizadoEn DateTime     @updatedAt
+
+  ventas        Venta[]
+  movimientos   MovimientoInventario[]
+  auditorias    Auditoria[]
+}
+
+model Producto {
+  id             Int             @id @default(autoincrement())
+  codigo         String          @unique
+  nombre         String
+  marca          String?
+  categoria      String
+  descripcion    String?
+  precioCompra   Decimal         @db.Decimal(10, 2)
+  precioVenta    Decimal         @db.Decimal(10, 2)
+  imagen         String?
+  estado         EstadoProducto  @default(ACTIVO)
+  creadoEn       DateTime        @default(now())
+  actualizadoEn DateTime        @updatedAt
+
+  stocks         Stock[]
+  detallesVenta  DetalleVenta[]
+  movimientos    MovimientoInventario[]
+}
+
+model Stock {
+  id          Int      @id @default(autoincrement())
+  productoId  Int
+  talla       String?
+  cantidad    Int      @default(0)
+  minimo      Int      @default(2)
+
+  producto    Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+
+  @@unique([productoId, talla])
+}
+
+model Venta {
+  id            Int          @id @default(autoincrement())
+  usuarioId     Int
+  total         Decimal      @db.Decimal(10, 2)
+  estado        EstadoVenta  @default(COMPLETADA)
+  fecha         DateTime     @default(now())
+
+  usuario       Usuario      @relation(fields: [usuarioId], references: [id])
+  detalles      DetalleVenta[]
+}
+
+model DetalleVenta {
+  id          Int      @id @default(autoincrement())
+  ventaId     Int
+  productoId  Int
+  talla       String?
+  cantidad    Int
+  precio      Decimal  @db.Decimal(10, 2)
+  subtotal    Decimal  @db.Decimal(10, 2)
+
+  venta       Venta    @relation(fields: [ventaId], references: [id], onDelete: Cascade)
+  producto    Producto @relation(fields: [productoId], references: [id])
+}
+
+model MovimientoInventario {
+  id             Int             @id @default(autoincrement())
+  productoId     Int
+  usuarioId      Int
+  tipo           TipoMovimiento
+  cantidad       Int
+  stockAnterior  Int @default(0)
+  stockActual    Int  @default(0)
+  talla          String?
+  motivo         String?
+  fecha          DateTime        @default(now())
+
+  producto       Producto        @relation(fields: [productoId], references: [id])
+  usuario        Usuario         @relation(fields: [usuarioId], references: [id])
+}
+
+model Auditoria {
+  id          Int      @id @default(autoincrement())
+  usuarioId   Int
+  accion      String
+  descripcion String?
+  fecha       DateTime @default(now())
+
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+}

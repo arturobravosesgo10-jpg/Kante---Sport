@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# backups locales de PostgreSQL
+/backups/
+
+# herramientas locales de desarrollo
+/.agents/
+/.claude/
+/.cursor/
+/.devin/

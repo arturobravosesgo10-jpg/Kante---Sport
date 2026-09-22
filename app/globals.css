@@ -21,6 +21,340 @@
 
 body {
   background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: #171717;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f5f4;
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.logo-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #16a34a;
+  color: white;
+  border-radius: 14px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.login-logo h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #111;
+}
+
+.login-logo p {
+  margin-top: 6px;
+  color: #555;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 0 14px;
+  height: 48px;
+}
+
+.input-wrapper svg {
+  font-size: 20px;
+  color: #777;
+}
+
+.input-wrapper input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  color: #111;
+}
+
+.login-button {
+  height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: #16a34a;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-button:hover {
+  background: #15803d;
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 28px;
+  color: #555;
+  font-size: 13px;
+}
+
+
+/* ================================
+   IMPRESIÓN DE REPORTES
+   ================================ */
+
+@media print {
+
+  /* CONFIGURACIÓN DE HOJA */
+  @page {
+    margin: 15mm;
+  }
+
+  /* ================================
+     BASE
+     ================================ */
+
+  html,
+  body {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body {
+    color: #111827 !important;
+  }
+
+  /* ================================
+     OCULTAR INTERFAZ
+     ================================ */
+
+  aside,
+  nav,
+  button,
+  input {
+    display: none !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .print\:block {
+    display: block !important;
+  }
+
+  /* ================================
+     FONDO DEL DOCUMENTO
+     ================================ */
+
+  main,
+  section,
+  #reporte,
+  #reporte > div {
+    background: white !important;
+  }
+
+  /* ================================
+     CONTENEDOR DEL REPORTE
+     ================================ */
+
+  #reporte {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* ================================
+     QUITAR SOMBRAS
+     ================================ */
+
+  #reporte * {
+    box-shadow: none !important;
+  }
+
+  /* ================================
+     QUITAR FONDOS GRISES
+     ================================ */
+
+  #reporte .bg-gray-100,
+  #reporte .bg-gray-50 {
+    background: white !important;
+  }
+
+  /* ================================
+     BORDES
+     ================================ */
+
+  #reporte .border {
+    border-color: #d1d5db !important;
+  }
+
+  /* ================================
+   ENCABEZADO SOLO PRIMERA PÁGINA
+   ================================ */
+
+  .print-header {
+    position: static !important;
+    height: 30mm !important;
+    background: white !important;
+  }
+
+  /* ESPACIO PARA EL ENCABEZADO */
+  .print-body {
+    padding-top: 0 !important;
+    padding-bottom: 15mm !important;
+  }
+
+  /* ================================
+     PIE DE PÁGINA REPETIDO
+     ================================ */
+
+  .print-footer {
+    position: fixed;
+
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    height: 10mm;
+
+    padding-top: 3mm;
+
+    border-top: 1px solid #d1d5db;
+
+    background: white !important;
+
+    text-align: center;
+
+    font-size: 9pt;
+
+    color: #6b7280;
+
+    z-index: 1000;
+  }
+
+  /* ================================
+   CONTROL DE SALTOS DE PÁGINA
+   ================================ */
+
+  section {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  table {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* ================================
+     COLORES AL IMPRIMIR
+     ================================ */
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+
+  /* ================================
+   GRÁFICA DE VENTAS POR SEMANA
+   ================================ */
+
+  section:last-of-type {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* ================================
+   AJUSTE DEL ESPACIO DE LA GRÁFICA
+   ================================ */
+
+  #reporte .relative.h-80 {
+    height: 400px !important;
+  }
+
+  /* ================================
+   GRÁFICA - EVITAR DESBORDES
+   ================================ */
+
+  #reporte .relative.h-80 {
+    overflow: hidden !important;
+  }
+
+  .print-chart-page {
+    break-before: page !important;
+    page-break-before: always !important;
+
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+
+    min-height: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .print-resumen {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-grafica-mensual {
+    break-before: page !important;
+    page-break-before: always !important;
+
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+
+    min-height: 240mm !important;
+    box-sizing: border-box !important;
+  }
+
 }
