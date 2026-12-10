@@ -157,7 +157,7 @@ export default function Productos() {
     <main className="min-h-screen bg-gray-100">
 
       {/* Encabezado */}
-      <header className="bg-black text-white px-8 py-5 flex justify-between items-center">
+      <header className="bg-black text-white px-4 py-4 sm:px-6 sm:py-5 lg:px-8 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold">Productos</h1>
           <p className="text-gray-400 text-sm">
@@ -181,7 +181,7 @@ export default function Productos() {
 
             setMostrarFormulario(true);
           }}
-          className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg flex items-center gap-2 font-semibold"
+          className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg flex items-center justify-center gap-2 font-semibold w-full sm:w-auto"
         >
           <IoAddOutline size={22} />
           Nuevo producto
@@ -189,11 +189,11 @@ export default function Productos() {
       </header>
 
       {/* Contenido */}
-      <section className="p-8">
+      <section className="p-4 sm:p-6 lg:p-8">
 
         {/* Filtros de estado */}
-        <div className="bg-white rounded-xl p-4 shadow-sm mb-4">
-          <div className="flex gap-2">
+        <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-4">
+          <div className="flex flex-wrap gap-2">
 
             <button
               onClick={() => setFiltro("TODOS")}
@@ -232,7 +232,7 @@ export default function Productos() {
         </div>
 
         {/* Buscador */}
-        <div className="bg-white rounded-xl p-4 shadow-sm mb-6">
+        <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-6">
           <div className="flex items-center gap-3 border rounded-lg px-4 py-2">
             <IoSearchOutline size={22} className="text-gray-500" />
 
@@ -247,8 +247,9 @@ export default function Productos() {
         </div>
 
         {/* Tabla */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <table className="w-full">
+        <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px]">
             <thead className="bg-black text-white">
               <tr>
                 <th className="text-left px-6 py-4">Código</th>
@@ -383,13 +384,14 @@ export default function Productos() {
               )}
             </tbody>
           </table>
+          </div>
         </div>
 
       </section>
 
       {/* FORMULARIO */}
       {mostrarFormulario && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
 
           <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             
@@ -415,7 +417,7 @@ export default function Productos() {
             </div>
 
             {/* Campos */}
-            <div className="p-6 grid grid-cols-2 gap-5">
+            <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               <div>
                 <label className="block text-sm font-semibold mb-1">
                   Código
@@ -502,7 +504,7 @@ export default function Productos() {
                 />
               </div>
 
-              <div className="col-span-2">
+              <div className="col-span-1 sm:col-span-2">
                 <label className="block text-sm font-semibold mb-1">
                   Descripción
                 </label>
@@ -521,12 +523,12 @@ export default function Productos() {
             <div className="col-span-2 w-full">
 
               {/* Encabezado */}
-              <div className="flex items-center w-full mb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full mb-4">
                 <h3 className="text-lg font-bold text-black">
                   Stock actual
                 </h3>
 
-                <div className="flex gap-2 ml-auto">
+                <div className="flex flex-wrap gap-2 sm:ml-auto">
                   <button
                     type="button"
                     onClick={() => setMostrarNuevoStock(true)}
@@ -553,7 +555,7 @@ export default function Productos() {
                     Nueva talla
                   </h4>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1">
@@ -601,7 +603,7 @@ export default function Productos() {
 
                   </div>
 
-                  <div className="flex justify-end gap-2 mt-4">
+                  <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-4">
 
                     <button
                       type="button"
@@ -689,7 +691,7 @@ export default function Productos() {
                     Agregar stock
                   </h4>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1">
@@ -735,7 +737,7 @@ export default function Productos() {
 
                   </div>
 
-                  <div className="flex justify-end gap-2 mt-4">
+                  <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-4">
 
                     <button
                       type="button"
@@ -833,7 +835,7 @@ export default function Productos() {
             </div>
              {/* MOTIVO DEL CAMBIO DE STOCK */}
               {productoEditando && (
-                <div className="col-span-2">
+                <div className="col-span-1 sm:col-span-2">
                   <label className="block text-sm font-semibold mb-1">
                     Motivo del cambio de stock
                   </label>
@@ -851,18 +853,18 @@ export default function Productos() {
 
             </div>
             {/* Botones */}
-            <div className="px-6 py-4 border-t flex justify-end gap-3">
+            <div className="px-4 sm:px-6 py-4 border-t flex flex-col-reverse sm:flex-row justify-end gap-3">
 
               <button
                 onClick={() => setMostrarFormulario(false)}
-                className="px-5 py-2 border rounded-lg hover:bg-gray-100"
+                className="px-5 py-2 border rounded-lg hover:bg-gray-100 w-full sm:w-auto"
               >
                 Cancelar
               </button>
 
               <button
                 onClick={guardarProducto}
-                className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold"
+                className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold w-full sm:w-auto"
               >
                 Guardar producto
               </button>

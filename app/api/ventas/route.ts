@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { obtenerSesion } from "@/lib/auth";
@@ -12,54 +13,43 @@ export async function POST(request: Request) {
 
     if (!sesion) {
       return NextResponse.json(
-        {
-          error: "No estás autenticado",
-        },
+        { error: "No estás autenticado" },
         { status: 401 }
       );
     }
 
     // ==========================================
-    // VERIFICAR QUE EL USUARIO SIGA ACTIVO
+    // VERIFICAR USUARIO ACTIVO
     // ==========================================
 
     const usuario = await prisma.usuario.findUnique({
-      where: {
-        id: sesion.id,
-      },
+      where: { id: sesion.id },
     });
 
     if (!usuario || !usuario.activo) {
       return NextResponse.json(
-        {
-          error: "Tu usuario está inactivo",
-        },
+        { error: "Tu usuario está inactivo" },
         { status: 403 }
       );
     }
 
     const body = await request.json();
-
     const { productos } = body;
 
     // ==========================================
-    // VALIDACIONES
+    // VALIDAR PRODUCTOS
     // ==========================================
 
     if (!productos || !Array.isArray(productos)) {
       return NextResponse.json(
-        {
-          error: "Los productos de la venta son obligatorios",
-        },
+        { error: "Los productos de la venta son obligatorios" },
         { status: 400 }
       );
     }
 
     if (productos.length === 0) {
       return NextResponse.json(
-        {
-          error: "El carrito está vacío",
-        },
+        { error: "El carrito está vacío" },
         { status: 400 }
       );
     }
@@ -83,17 +73,13 @@ export async function POST(request: Request) {
           const cantidad = Number(item.cantidad);
           const talla = item.talla || null;
 
-          // -------------------------------
           // VALIDAR PRODUCTO
-          // -------------------------------
 
           if (!productoId || !Number.isInteger(productoId)) {
             throw new Error("Producto inválido");
           }
 
-          // -------------------------------
           // VALIDAR CANTIDAD
-          // -------------------------------
 
           if (
             !Number.isInteger(cantidad) ||
@@ -102,16 +88,11 @@ export async function POST(request: Request) {
             throw new Error("Cantidad inválida");
           }
 
-          // -------------------------------
           // BUSCAR PRODUCTO
-          // -------------------------------
 
-          const producto =
-            await tx.producto.findUnique({
-              where: {
-                id: productoId,
-              },
-            });
+          const producto = await tx.producto.findUnique({
+            where: { id: productoId },
+          });
 
           if (!producto) {
             throw new Error(
@@ -119,9 +100,7 @@ export async function POST(request: Request) {
             );
           }
 
-          // -------------------------------
           // VERIFICAR PRODUCTO ACTIVO
-          // -------------------------------
 
           if (producto.estado !== "ACTIVO") {
             throw new Error(
@@ -129,19 +108,16 @@ export async function POST(request: Request) {
             );
           }
 
-          // -------------------------------
           // BUSCAR STOCK
-          // -------------------------------
 
-          const stock =
-            await tx.stock.findUnique({
-              where: {
-                productoId_talla: {
-                  productoId,
-                  talla,
-                },
+          const stock = await tx.stock.findUnique({
+            where: {
+              productoId_talla: {
+                productoId,
+                talla,
               },
-            });
+            },
+          });
 
           if (!stock) {
             throw new Error(
@@ -151,9 +127,7 @@ export async function POST(request: Request) {
             );
           }
 
-          // -------------------------------
           // VERIFICAR STOCK
-          // -------------------------------
 
           if (stock.cantidad < cantidad) {
             throw new Error(
@@ -165,21 +139,14 @@ export async function POST(request: Request) {
             );
           }
 
-          // -------------------------------
           // CALCULAR SUBTOTAL
-          // -------------------------------
 
-          const precio = Number(
-            producto.precioVenta
-          );
-
+          const precio = Number(producto.precioVenta);
           const subtotal = precio * cantidad;
 
           total += subtotal;
 
-          // -------------------------------
           // GUARDAR DETALLE
-          // -------------------------------
 
           detalles.push({
             productoId,
@@ -189,30 +156,19 @@ export async function POST(request: Request) {
             subtotal,
           });
 
-          // -------------------------------
           // CALCULAR STOCK
-          // -------------------------------
 
           const stockAnterior = stock.cantidad;
-          const stockActual =
-            stockAnterior - cantidad;
+          const stockActual = stockAnterior - cantidad;
 
-          // -------------------------------
           // DESCONTAR STOCK
-          // -------------------------------
 
           await tx.stock.update({
-            where: {
-              id: stock.id,
-            },
-            data: {
-              cantidad: stockActual,
-            },
+            where: { id: stock.id },
+            data: { cantidad: stockActual },
           });
 
-          // -------------------------------
           // MOVIMIENTO INVENTARIO
-          // -------------------------------
 
           await tx.movimientoInventario.create({
             data: {
@@ -266,9 +222,7 @@ export async function POST(request: Request) {
             usuarioId: sesion.id,
             accion: "CREAR_VENTA",
             descripcion:
-              `Venta #${venta.id} registrada por un total de Bs. ${total.toFixed(
-                2
-              )}`,
+              `Venta #${venta.id} registrada por un total de Bs. ${total.toFixed(2)}`,
           },
         });
 
@@ -286,10 +240,9 @@ export async function POST(request: Request) {
         ventaId: resultado.id,
         total: resultado.total,
       },
-      {
-        status: 201,
-      }
+      { status: 201 }
     );
+
   } catch (error: any) {
     console.error(
       "Error al registrar venta:",
@@ -302,9 +255,7 @@ export async function POST(request: Request) {
           error.message ||
           "Error al registrar la venta",
       },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }
