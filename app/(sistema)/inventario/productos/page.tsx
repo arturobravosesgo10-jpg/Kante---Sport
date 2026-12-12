@@ -304,7 +304,170 @@ export default function Productos() {
 
         {/* Tabla */}
         <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+          
+        {/* TARJETAS PARA CELULAR */}
+        <div className="md:hidden divide-y divide-gray-200">
+          {productos
+            .filter((producto) =>
+              filtro === "TODOS" || producto.estado === filtro
+            )
+            .filter((producto) =>
+              `${producto.nombre} ${producto.codigo} ${producto.marca || ""}`
+                .toLowerCase()
+                .includes(busqueda.toLowerCase())
+            )
+            .map((producto) => {
+              const stockTotal =
+                producto.stocks?.reduce(
+                  (total: number, stock: any) => total + Number(stock.cantidad),
+                  0
+                ) || 0;
+
+              return (
+                <div key={producto.id} className="p-4 space-y-3">
+                  <div className="flex gap-3">
+                    {producto.imagen ? (
+                      <img
+                        src={producto.imagen}
+                        alt={producto.nombre}
+                        className="w-20 h-20 object-contain rounded-lg border bg-white shrink-0"
+                      />
+                    ) : (
+                      <div className="w-20 h-20 rounded-lg border bg-gray-100 flex items-center justify-center text-xs text-gray-400 shrink-0">
+                        Sin foto
+                      </div>
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-bold text-gray-900 break-words">
+                        {producto.nombre}
+                      </h3>
+                      <p className="text-sm text-gray-500">
+                        Código: {producto.codigo}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {producto.marca || "Sin marca"}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {producto.categoria}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <p className="text-gray-500">Precio de venta</p>
+                      <p className="font-bold text-gray-900">
+                        Bs. {Number(producto.precioVenta).toFixed(2)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-gray-500">Stock</p>
+                      <span
+                        className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${
+                          stockTotal === 0
+                            ? "bg-red-100 text-red-700"
+                            : stockTotal <= 5
+                            ? "bg-yellow-100 text-yellow-700"
+                            : "bg-green-100 text-green-700"
+                        }`}
+                      >
+                        {stockTotal} unidades
+                      </span>
+                    </div>
+
+                    <div>
+                      <p className="text-gray-500">Estado</p>
+                      <span
+                        className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${
+                          producto.estado === "ACTIVO"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-700"
+                        }`}
+                      >
+                        {producto.estado}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      onClick={() => {
+                        setProductoEditando(producto);
+                        setCodigo(producto.codigo);
+                        setNombre(producto.nombre);
+                        setMarca(producto.marca || "");
+                        setCategoria(producto.categoria);
+                        setDescripcion(producto.descripcion || "");
+                        setPrecioCompra(producto.precioCompra);
+                        setPrecioVenta(producto.precioVenta);
+
+                        const galeriaExistente =
+                          Array.isArray(producto.imagenes) && producto.imagenes.length > 0
+                            ? producto.imagenes
+                            : producto.imagen
+                              ? [producto.imagen]
+                              : [];
+
+                        setImagenes(galeriaExistente);
+                        setImagen(galeriaExistente[0] || "");
+                        setTallas(
+                          (producto.stocks || []).map((stock: any) => ({
+                            talla: stock.talla ?? "GENERAL",
+                            cantidad: stock.cantidad,
+                          }))
+                        );
+
+                        setTallaNueva("");
+                        setCantidadNueva("");
+                        setMostrarFormulario(true);
+                      }}
+                      className="flex-1 flex items-center justify-center gap-2 border border-gray-300 rounded-lg py-2.5 text-gray-700 hover:bg-gray-50"
+                    >
+                      <IoCreateOutline size={18} />
+                      Editar
+                    </button>
+
+                    {producto.estado === "ACTIVO" ? (
+                      <button
+                        onClick={() =>
+                          cambiarEstadoProducto(producto, "INACTIVO")
+                        }
+                        className="flex-1 flex items-center justify-center gap-2 border border-red-200 rounded-lg py-2.5 text-red-600 hover:bg-red-50"
+                      >
+                        <IoBanOutline size={18} />
+                        Desactivar
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() =>
+                          cambiarEstadoProducto(producto, "ACTIVO")
+                        }
+                        className="flex-1 flex items-center justify-center gap-2 border border-green-200 rounded-lg py-2.5 text-green-600 hover:bg-green-50"
+                      >
+                        <IoCheckmarkCircleOutline size={18} />
+                        Activar
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+          {productos.filter((producto) =>
+            (filtro === "TODOS" || producto.estado === filtro) &&
+            `${producto.nombre} ${producto.codigo} ${producto.marca || ""}`
+              .toLowerCase()
+              .includes(busqueda.toLowerCase())
+          ).length === 0 && (
+            <div className="text-center py-10 text-gray-500">
+              No hay productos registrados
+            </div>
+          )}
+        </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[900px]">
             <thead className="bg-black text-white">
               <tr>
@@ -471,12 +634,12 @@ export default function Productos() {
 
       {/* FORMULARIO */}
       {mostrarFormulario && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-start sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
 
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-none sm:rounded-xl shadow-xl w-full max-w-2xl min-h-screen sm:min-h-0 max-h-none sm:max-h-[90vh] overflow-y-auto">
             
             {/* Título */}
-            <div className="bg-black text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+            <div className="bg-black text-white px-4 sm:px-6 py-4 flex justify-between items-center gap-3 sm:rounded-t-xl">
               <div>
                 <h2 className="text-xl font-bold">
                   {productoEditando ? "Editar producto" : "Nuevo producto"}
@@ -497,7 +660,7 @@ export default function Productos() {
             </div>
 
             {/* Campos */}
-            <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 min-w-0">
               <div>
                 <label className="block text-sm font-semibold mb-1">
                   Código
@@ -694,7 +857,7 @@ export default function Productos() {
 
 
              {/* STOCK */}
-            <div className="col-span-2 w-full">
+              <div className="col-span-1 sm:col-span-2 w-full min-w-0">
 
               {/* Encabezado */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full mb-4">
@@ -702,11 +865,11 @@ export default function Productos() {
                   Stock actual
                 </h3>
 
-                <div className="flex flex-wrap gap-2 sm:ml-auto">
+                <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:flex-wrap sm:ml-auto">
                   <button
                     type="button"
                     onClick={() => setMostrarNuevoStock(true)}
-                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold flex items-center gap-2"
+                    className="bg-green-600 hover:bg-green-700 text-white px-3 py-3 sm:py-2 rounded-lg font-semibold flex items-center justify-center gap-2 text-sm sm:text-base"
                   >
                     <IoAddOutline size={20} />
                     Nuevo
@@ -715,7 +878,7 @@ export default function Productos() {
                   <button
                     type="button"
                     onClick={() => setMostrarAgregarStock(true)}
-                    className="bg-black hover:bg-gray-800 text-white px-4 py-2 rounded-lg font-semibold flex items-center gap-2"
+                    className="bg-black hover:bg-gray-800 text-white px-3 py-3 sm:py-2 rounded-lg font-semibold flex items-center justify-center gap-2 text-sm sm:text-base"
                   >
                     <IoAddOutline size={20} />
                     Agregar
@@ -1019,7 +1182,7 @@ export default function Productos() {
                     placeholder="Ej: Nueva compra"
                     value={motivo}
                     onChange={(e) => setMotivo(e.target.value)}
-                    className="w-full border rounded-lg px-3 py-2 text-black placeholder:text-gray-500 outline-none focus:ring-2 focus:ring-green-500"
+                    className="w-full min-w-0 border rounded-lg px-3 py-3 sm:py-2.5 text-base text-black placeholder:text-gray-500 outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
               )}
