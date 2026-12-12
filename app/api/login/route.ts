@@ -67,6 +67,7 @@ export async function POST(request: Request) {
     );
 
     return respuesta;
+    
   } catch (error) {
     console.error(error);
 
