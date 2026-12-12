@@ -18,6 +18,7 @@ export default function Ventas() {
 
   const [productoSeleccionado, setProductoSeleccionado] =
     useState<any>(null);
+  const [imagenSeleccionada, setImagenSeleccionada] = useState(0);
 
   const [tallaSeleccionada, setTallaSeleccionada] = useState("");
   const [cantidad, setCantidad] = useState(1);
@@ -60,6 +61,18 @@ export default function Ventas() {
   const esProductoConTalla =
     productoSeleccionado &&
     productoSeleccionado.categoria !== "Pelotas";
+
+  const galeriaProducto = productoSeleccionado
+    ? Array.isArray(productoSeleccionado.imagenes) &&
+      productoSeleccionado.imagenes.length > 0
+      ? productoSeleccionado.imagenes
+      : productoSeleccionado.imagen
+        ? [productoSeleccionado.imagen]
+        : []
+    : [];
+
+  const imagenActual =
+    galeriaProducto[imagenSeleccionada] || galeriaProducto[0] || "";
 
   // ==============================
   // STOCK SELECCIONADO
@@ -144,6 +157,7 @@ export default function Ventas() {
           productoId: productoSeleccionado.id,
           nombre: productoSeleccionado.nombre,
           codigo: productoSeleccionado.codigo,
+          imagen: imagenActual,
           talla,
           precio: Number(productoSeleccionado.precioVenta),
           cantidad,
@@ -364,6 +378,21 @@ export default function Ventas() {
                     key={producto.id}
                     className="border rounded-xl p-4 sm:p-5 hover:shadow-md transition min-w-0"
                   >
+                    {/* FOTOGRAFÍA DEL PRODUCTO */}
+                    <div className="w-full h-48 bg-gray-50 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+                      {producto.imagen ? (
+                        <img
+                          src={producto.imagen}
+                          alt={producto.nombre}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <span className="text-gray-400 text-sm">
+                          Sin fotografía
+                        </span>
+                      )}
+                    </div>
+
                     <div className="flex justify-between items-start gap-3">
                       <div>
                         <h3 className="font-bold text-lg text-black">
@@ -402,6 +431,7 @@ export default function Ventas() {
                       <button
                         onClick={() => {
                           setProductoSeleccionado(producto);
+                          setImagenSeleccionada(0);
                           setTallaSeleccionada("");
                           setCantidad(1);
                         }}
@@ -456,10 +486,23 @@ export default function Ventas() {
                 >
                   {/* INFORMACIÓN */}
 
-                  <div>
-                    <h3 className="font-bold text-black">
-                      {item.nombre}
-                    </h3>
+                  <div className="flex items-center gap-4 min-w-0">
+                    {item.imagen ? (
+                      <img
+                        src={item.imagen}
+                        alt={item.nombre}
+                        className="w-16 h-16 object-contain rounded-lg border bg-white shrink-0"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-lg border bg-gray-100 flex items-center justify-center text-xs text-gray-400 shrink-0">
+                        Sin foto
+                      </div>
+                    )}
+
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-black">
+                        {item.nombre}
+                      </h3>
 
                     <p className="text-gray-500 text-sm">
                       Código: {item.codigo}
@@ -475,6 +518,7 @@ export default function Ventas() {
                     <p className="text-green-600 font-semibold mt-1">
                       Bs. {item.precio.toFixed(2)}
                     </p>
+                     </div>
                   </div>
 
                   {/* CONTROLES */}
@@ -560,15 +604,17 @@ export default function Ventas() {
         </div>
       </section>
 
+      
       {/* MODAL */}
 
       {productoSeleccionado && (
-        <div className="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto my-auto">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 overflow-y-auto">
+
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
 
             {/* TÍTULO */}
 
-            <div className="bg-black text-white px-4 sm:px-6 py-4 rounded-t-xl flex justify-between items-center gap-3">
+            <div className="bg-black text-white px-5 py-4 rounded-t-2xl flex justify-between items-center gap-3 sticky top-0 z-10">
               <div>
                 <h2 className="text-xl font-bold">
                   Agregar a la venta
@@ -591,24 +637,61 @@ export default function Ventas() {
               </button>
             </div>
 
-            {/* INFORMACIÓN */}
+            {/* CONTENIDO */}
 
-            <div className="p-4 sm:p-6">
-              <div className="bg-gray-50 rounded-lg p-4 mb-5">
-                <h3 className="font-bold text-lg text-black">
-                  {productoSeleccionado.nombre}
-                </h3>
+            <div className="p-5 sm:p-6">
 
-                <p className="text-gray-500 text-sm">
-                  {productoSeleccionado.codigo}
-                </p>
+              {/* INFORMACIÓN DEL PRODUCTO */}
 
-                <p className="text-green-600 font-bold text-xl mt-2">
-                  Bs.{" "}
-                  {Number(
-                    productoSeleccionado.precioVenta
-                  ).toFixed(2)}
-                </p>
+              <div className="bg-gray-50 border rounded-xl p-4 mb-6">
+
+                <div className="w-full flex flex-col items-center gap-3">
+
+                  {/* FOTOGRAFÍA PRINCIPAL */}
+
+                  {imagenActual ? (
+                    <img
+                      src={imagenActual}
+                      alt={productoSeleccionado.nombre}
+                      className="w-48 h-48 object-contain rounded-lg bg-white border"
+                    />
+                  ) : (
+                    <div className="w-48 h-48 rounded-lg bg-white flex items-center justify-center text-sm text-gray-400">
+                      Sin fotografía
+                    </div>
+                  )}
+
+                  {/* MINIATURAS */}
+
+                  {galeriaProducto.length > 0 && (
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {galeriaProducto.map((foto: string, index: number) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => setImagenSeleccionada(index)}
+                          className={`w-16 h-16 rounded-lg border-2 overflow-hidden ${
+                            imagenSeleccionada === index
+                              ? "border-green-600"
+                              : "border-gray-200"
+                          }`}
+                        >
+                          <img
+                            src={foto}
+                            alt={`Fotografía ${index + 1}`}
+                            className="w-full h-full object-contain"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <p className="text-gray-500 text-xs">
+                    {galeriaProducto.length} de 5 fotografías
+                  </p>
+
+                </div>
+
               </div>
 
               {/* TALLA */}
@@ -625,7 +708,7 @@ export default function Ventas() {
                       setTallaSeleccionada(e.target.value);
                       setCantidad(1);
                     }}
-                    className="w-full border rounded-lg px-3 py-2 text-black outline-none focus:ring-2 focus:ring-green-500"
+                    className="w-full border rounded-lg px-3 py-3 text-black outline-none focus:ring-2 focus:ring-green-500"
                   >
                     <option value="">
                       Seleccionar talla
@@ -709,13 +792,14 @@ export default function Ventas() {
               {/* BOTONES */}
 
               <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-7 pt-5 border-t">
+
                 <button
                   onClick={() => {
                     setProductoSeleccionado(null);
                     setTallaSeleccionada("");
                     setCantidad(1);
                   }}
-                  className="w-full sm:w-auto px-5 py-2 border rounded-lg hover:bg-gray-100 text-black"
+                  className="w-full sm:w-auto px-5 py-3 border rounded-lg hover:bg-gray-100 text-black font-semibold"
                 >
                   Cancelar
                 </button>
@@ -726,12 +810,14 @@ export default function Ventas() {
                     stockDisponible <= 0 ||
                     (esProductoConTalla && !tallaSeleccionada)
                   }
-                  className="w-full sm:w-auto justify-center px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold flex items-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto justify-center px-5 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold flex items-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed"
                 >
                   <IoCartOutline size={20} />
                   Agregar al carrito
                 </button>
+
               </div>
+
             </div>
           </div>
         </div>

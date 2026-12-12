@@ -53,6 +53,7 @@ model Producto {
   precioCompra  Decimal        @db.Decimal(10, 2)
   precioVenta   Decimal        @db.Decimal(10, 2)
   imagen        String?
+  imagenes      String[]       @default([])
   estado        EstadoProducto @default(ACTIVO)
   creadoEn      DateTime       @default(now())
   actualizadoEn DateTime       @updatedAt

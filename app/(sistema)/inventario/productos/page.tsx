@@ -93,7 +93,9 @@ export default function Productos() {
   const [descripcion, setDescripcion] = useState("");
   const [precioCompra, setPrecioCompra] = useState("");
   const [precioVenta, setPrecioVenta] = useState("");
-
+  const [imagen, setImagen] = useState("");
+  const [imagenes, setImagenes] = useState<string[]>([]);
+  const [subiendoImagen, setSubiendoImagen] = useState(false);
   const [tallas, setTallas] = useState<
   { talla: string; cantidad: number }[]
   >([]);
@@ -102,6 +104,54 @@ export default function Productos() {
   const [tallaNueva, setTallaNueva] = useState("");
   const [cantidadNueva, setCantidadNueva] = useState("");
 
+
+  const subirImagen = async (archivo: File) => {
+    if (imagenes.length >= 5) {
+      alert("Solo puedes agregar un máximo de 5 fotografías");
+      return;
+    }
+
+    if (!archivo.type.startsWith("image/")) {
+      alert("Selecciona un archivo de imagen válido");
+      return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+      alert("La imagen no debe superar los 5 MB");
+      return;
+    }
+
+    try {
+      setSubiendoImagen(true);
+
+      const formulario = new FormData();
+      formulario.append("imagen", archivo);
+
+      const respuesta = await fetch("/api/productos/imagen", {
+        method: "POST",
+        body: formulario,
+      });
+
+      const datos = await respuesta.json();
+
+      if (!respuesta.ok) {
+        alert(datos.error || "No se pudo subir la imagen");
+        return;
+      }
+
+      const nuevaGaleria = [...imagenes, datos.imagen];
+
+      setImagenes(nuevaGaleria);
+      setImagen(nuevaGaleria[0]);
+
+      alert("Fotografía agregada correctamente");
+    } catch (error) {
+      console.error("Error al subir imagen:", error);
+      alert("Error al conectar con el servidor");
+    } finally {
+      setSubiendoImagen(false);
+    }
+  };
 
   const guardarProducto = async () => {
     try {
@@ -119,6 +169,8 @@ export default function Productos() {
           descripcion,
           precioCompra,
           precioVenta,
+          imagen: imagenes[0] || imagen || "",
+          imagenes,
           tallas,
           motivo,
         }),
@@ -141,6 +193,8 @@ export default function Productos() {
       setDescripcion("");
       setPrecioCompra("");
       setPrecioVenta("");
+      setImagen("");
+      setImagenes([]);
       setProductoEditando(null);
       setMostrarFormulario(false);
       setTallas([]);
@@ -175,6 +229,8 @@ export default function Productos() {
             setDescripcion("");
             setPrecioCompra("");
             setPrecioVenta("");
+            setImagen("");
+            setImagenes([]);
             setTallas([]);
             setTallaNueva("");
             setCantidadNueva("");
@@ -253,6 +309,7 @@ export default function Productos() {
             <thead className="bg-black text-white">
               <tr>
                 <th className="text-left px-6 py-4">Código</th>
+                <th className="text-left px-6 py-4">Imagen</th>
                 <th className="text-left px-6 py-4">Producto</th>
                 <th className="text-left px-6 py-4">Marca</th>
                 <th className="text-left px-6 py-4">Categoría</th>
@@ -266,7 +323,7 @@ export default function Productos() {
             <tbody>
               {productos.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-gray-500">
+                  <td colSpan={9} className="text-center py-12 text-gray-500">
                     No hay productos registrados
                   </td>
                 </tr>
@@ -289,6 +346,20 @@ export default function Productos() {
                   return (
                     <tr key={producto.id} className="border-t hover:bg-gray-50">
                     <td className="px-6 py-4">{producto.codigo}</td>
+
+                    <td className="px-6 py-4">
+                      {producto.imagen ? (
+                        <img
+                          src={producto.imagen}
+                          alt={producto.nombre}
+                          className="w-14 h-14 object-contain rounded-lg border bg-white"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 rounded-lg border bg-gray-100 flex items-center justify-center text-xs text-gray-400">
+                          Sin foto
+                        </div>
+                      )}
+                    </td>
                     <td className="px-6 py-4 font-semibold">{producto.nombre}</td>
                     <td className="px-6 py-4">{producto.marca || "-"}</td>
                     <td className="px-6 py-4">{producto.categoria}</td>
@@ -335,6 +406,15 @@ export default function Productos() {
                             setPrecioCompra(producto.precioCompra);
                             setPrecioVenta(producto.precioVenta);
 
+                            const galeriaExistente =
+                              Array.isArray(producto.imagenes) && producto.imagenes.length > 0
+                                ? producto.imagenes
+                                : producto.imagen
+                                  ? [producto.imagen]
+                                  : [];
+
+                            setImagenes(galeriaExistente);
+                            setImagen(galeriaExistente[0] || "");
                             setTallas(
                               (producto.stocks || []).map((stock: any) => ({
                                 talla: stock.talla ?? "GENERAL",
@@ -516,6 +596,100 @@ export default function Productos() {
                   onChange={(e) => setDescripcion(e.target.value)}
                   className="w-full border rounded-lg px-3 py-2 text-black placeholder:text-gray-500 outline-none focus:ring-2 focus:ring-green-500"
                 />
+              </div>
+
+
+            
+              {/* GALERÍA DE IMÁGENES DEL PRODUCTO */}
+              <div className="col-span-1 sm:col-span-2">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-semibold">
+                    Fotografías del producto
+                  </label>
+
+                  <span className="text-sm font-semibold text-gray-500">
+                    {imagenes.length} / 5
+                  </span>
+                </div>
+
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-4">
+
+                  {imagenes.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-4">
+                      {imagenes.map((foto, indice) => (
+                        <div key={`${foto}-${indice}`} className="relative">
+                          <img
+                            src={foto}
+                            alt={`Fotografía ${indice + 1}`}
+                            className="w-full h-28 object-contain rounded-lg border bg-white"
+                          />
+
+                          {indice === 0 && (
+                            <span className="block text-center text-xs font-semibold text-green-700 mt-1">
+                              Principal
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={subiendoImagen}
+                            onClick={() => {
+                              const nuevaGaleria = imagenes.filter(
+                                (_, i) => i !== indice
+                              );
+
+                              setImagenes(nuevaGaleria);
+                              setImagen(nuevaGaleria[0] || "");
+                            }}
+                            className="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white rounded-full p-1 disabled:opacity-50"
+                            title="Quitar fotografía"
+                          >
+                            <IoCloseOutline size={18} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {imagenes.length < 5 && (
+                    <label className="flex flex-col items-center justify-center py-5 cursor-pointer hover:bg-gray-50 rounded-lg">
+                      <IoAddOutline size={35} className="text-gray-400" />
+
+                      <span className="font-semibold text-gray-700 mt-2">
+                        Agregar fotografía
+                      </span>
+
+                      <span className="text-gray-500 text-sm mt-1">
+                        JPG, PNG o WEBP · Máximo 5 MB por imagen
+                      </span>
+
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={subiendoImagen}
+                        onChange={(e) => {
+                          const archivo = e.target.files?.[0];
+                          if (archivo) subirImagen(archivo);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  )}
+
+                  {subiendoImagen && (
+                    <p className="text-center text-green-700 text-sm mt-3 font-semibold">
+                      Subiendo fotografía...
+                    </p>
+                  )}
+
+                  {imagenes.length === 5 && (
+                    <p className="text-center text-gray-500 text-sm mt-2">
+                      Has alcanzado el máximo de 5 fotografías.
+                    </p>
+                  )}
+
+                </div>
               </div>
 
 

@@ -1,3 +1,4 @@
+
 import { prisma } from "@/lib/prisma";
 import {
   exigirAdministrador,
@@ -15,7 +16,6 @@ export async function POST(request: Request) {
     const datos = await request.json();
 
     const producto = await prisma.$transaction(async (tx) => {
-      // Crear producto
       const nuevoProducto = await tx.producto.create({
         data: {
           codigo: datos.codigo,
@@ -25,10 +25,15 @@ export async function POST(request: Request) {
           descripcion: datos.descripcion || null,
           precioCompra: Number(datos.precioCompra),
           precioVenta: Number(datos.precioVenta),
+          imagen: datos.imagen || datos.imagenes?.[0] || null,
+          imagenes: Array.isArray(datos.imagenes)
+            ? datos.imagenes.slice(0, 5)
+            : datos.imagen
+              ? [datos.imagen]
+              : [],
         },
       });
 
-      // Crear stock inicial
       if (Array.isArray(datos.tallas) && datos.tallas.length > 0) {
         await tx.stock.createMany({
           data: datos.tallas.map(
@@ -38,9 +43,8 @@ export async function POST(request: Request) {
               cantidad: Number(item.cantidad),
             })
           ),
-      });
+        });
 
-        // Registrar movimientos iniciales
         for (const item of datos.tallas) {
           await tx.movimientoInventario.create({
             data: {
@@ -88,7 +92,6 @@ export async function POST(request: Request) {
   }
 }
 
-
 // ==========================================
 // OBTENER PRODUCTOS
 // ADMINISTRADOR Y VENDEDOR
@@ -124,13 +127,10 @@ export async function GET() {
   }
 }
 
-
 // ==========================================
 // EDITAR PRODUCTO
 // SOLO ADMINISTRADOR
-//
-// IMPORTANTE:
-// ESTE ENDPOINT NO MODIFICA STOCK
+// NO MODIFICA STOCK
 // ==========================================
 export async function PUT(request: Request) {
   try {
@@ -159,6 +159,21 @@ export async function PUT(request: Request) {
         descripcion: datos.descripcion || null,
         precioCompra: Number(datos.precioCompra),
         precioVenta: Number(datos.precioVenta),
+        ...(datos.imagenes !== undefined
+        ? {
+            imagenes: Array.isArray(datos.imagenes)
+              ? datos.imagenes.slice(0, 5)
+              : [],
+            imagen: Array.isArray(datos.imagenes)
+              ? datos.imagenes[0] || null
+              : null,
+          }
+        : datos.imagen !== undefined
+          ? {
+              imagen: datos.imagen || null,
+              imagenes: datos.imagen ? [datos.imagen] : [],
+            }
+          : {}),
       },
     });
 
