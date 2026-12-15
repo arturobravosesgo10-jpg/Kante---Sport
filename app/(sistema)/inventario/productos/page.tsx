@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import {
   IoAddOutline,
+  IoRemoveOutline,
   IoSearchOutline,
   IoCreateOutline,
   IoCloseOutline,
@@ -17,9 +18,6 @@ export default function Productos() {
     const [busqueda, setBusqueda] = useState("");
     const [filtro, setFiltro] = useState("TODOS");
     const [mostrarNuevoStock, setMostrarNuevoStock] = useState(false);
-    const [mostrarAgregarStock, setMostrarAgregarStock] = useState(false);
-    const [tallaAgregar, setTallaAgregar] = useState("");
-    const [cantidadAgregar, setCantidadAgregar] = useState("");
     useEffect(() => {
       cargarProductos();
     }, []);
@@ -36,6 +34,57 @@ export default function Productos() {
         console.error("Error al cargar productos:", error);
       }
     };
+
+
+    const modificarStock = async (
+      talla: string,
+      accion: "SUMAR" | "RESTAR"
+    ) => {
+      if (!productoEditando) {
+        alert("No hay un producto seleccionado");
+        return;
+      }
+
+      try {
+        setStockModificando(talla);
+
+        const respuesta = await fetch("/api/stock/modificar", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            productoId: productoEditando.id,
+            talla,
+            accion,
+          }),
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+          alert(datos.error || "No se pudo modificar el stock");
+          return;
+        }
+
+        setTallas((actuales) =>
+          actuales.map((item) =>
+            item.talla === talla
+              ? { ...item, cantidad: datos.stock.cantidad }
+              : item
+          )
+        );
+
+        await cargarProductos();
+
+      } catch (error) {
+        console.error(error);
+        alert("Error al modificar el stock");
+      } finally {
+        setStockModificando(null);
+      }
+    };
+
 
     const cambiarEstadoProducto = async (
       producto: any,
@@ -103,7 +152,7 @@ export default function Productos() {
   const [motivo, setMotivo] = useState("");
   const [tallaNueva, setTallaNueva] = useState("");
   const [cantidadNueva, setCantidadNueva] = useState("");
-
+  const [stockModificando, setStockModificando] = useState<string | null>(null);
 
   const subirImagen = async (archivo: File) => {
     if (imagenes.length >= 5) {
@@ -874,15 +923,6 @@ export default function Productos() {
                     <IoAddOutline size={20} />
                     Nuevo
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setMostrarAgregarStock(true)}
-                    className="bg-black hover:bg-gray-800 text-white px-3 py-3 sm:py-2 rounded-lg font-semibold flex items-center justify-center gap-2 text-sm sm:text-base"
-                  >
-                    <IoAddOutline size={20} />
-                    Agregar
-                  </button>
                 </div>
               </div>
 
@@ -1020,154 +1060,60 @@ export default function Productos() {
                   </div>
                 </div>
                             )}
-
-              {/* FORMULARIO AGREGAR STOCK */}
-              {mostrarAgregarStock && (
-                <div className="border rounded-lg p-4 mb-4 bg-gray-50">
-                  <h4 className="font-bold text-black mb-4">
-                    Agregar stock
-                  </h4>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Talla
-                      </label>
-
-                      <select
-                        value={tallaAgregar}
-                        onChange={(e) => setTallaAgregar(e.target.value)}
-                        className="w-full border rounded-lg px-3 py-2 text-black"
-                      >
-                        <option value="">
-                          Seleccionar talla
-                        </option>
-
-                        {tallas.map((item) => (
-                          <option
-                            key={item.talla}
-                            value={item.talla}
-                          >
-                            Talla {item.talla} — Stock actual: {item.cantidad}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Cantidad a agregar
-                      </label>
-
-                      <input
-                        type="number"
-                        min="1"
-                        value={cantidadAgregar}
-                        onChange={(e) =>
-                          setCantidadAgregar(e.target.value)
-                        }
-                        placeholder="Ej. 5"
-                        className="w-full border rounded-lg px-3 py-2 text-black"
-                      />
-                    </div>
-
-                  </div>
-
-                  <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-4">
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMostrarAgregarStock(false);
-                        setTallaAgregar("");
-                        setCantidadAgregar("");
-                      }}
-                      className="px-4 py-2 rounded-lg border font-semibold"
-                    >
-                      Cancelar
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (!productoEditando) {
-                          alert("No hay un producto seleccionado");
-                          return;
-                        }
-
-                        if (!tallaAgregar) {
-                          alert("Selecciona una talla");
-                          return;
-                        }
-
-                        if (!cantidadAgregar || Number(cantidadAgregar) <= 0) {
-                          alert("Ingresa una cantidad válida");
-                          return;
-                        }
-
-                        const respuesta = await fetch("/api/stock/agregar", {
-                          method: "POST",
-                          headers: {
-                            "Content-Type": "application/json",
-                          },
-                          body: JSON.stringify({
-                            productoId: productoEditando.id,
-                            talla: tallaAgregar,
-                            cantidad: Number(cantidadAgregar),
-                            motivo: motivo || "Agregado de stock",
-                          }),
-                        });
-
-                        const datos = await respuesta.json();
-
-                        if (!respuesta.ok) {
-                          alert(datos.error || "No se pudo agregar el stock");
-                          return;
-                        }
-
-                        alert("Stock agregado correctamente");
-
-                        setMostrarAgregarStock(false);
-                        setTallaAgregar("");
-                        setCantidadAgregar("");
-
-                        await cargarProductos();
-                      }}
-                      className="bg-black hover:bg-gray-800 text-white px-4 py-2 rounded-lg font-semibold"
-                    >
-                      Agregar stock
-                    </button>
-
-                  </div>
-                </div>
-              )}
-
-              {/* LISTA DE STOCK */}
-              <div className="w-full space-y-2">
-                {tallas.length === 0 ? (
-                  <p className="text-gray-500 text-sm">
-                    No hay stock registrado todavía.
-                  </p>
-                ) : (
-                  tallas.map((item) => (
-                    <div
-                      key={item.talla}
-                      className="w-full flex items-center justify-between border rounded-lg px-4 py-3 bg-gray-50"
-                    >
+              
+            {/* LISTA DE STOCK */}
+            <div className="w-full space-y-2">
+              {tallas.length === 0 ? (
+                <p className="text-gray-500 text-sm">
+                  No hay stock registrado todavía.
+                </p>
+              ) : (
+                tallas.map((item) => (
+                  <div
+                    key={item.talla}
+                    className="w-full flex items-center justify-between gap-3 border rounded-lg px-3 sm:px-4 py-3 bg-gray-50"
+                  >
+                    <div className="min-w-0">
                       <span className="font-semibold text-black">
                         {item.talla === "GENERAL"
                           ? "Stock general"
                           : `Talla ${item.talla}`}
                       </span>
+                    </div>
 
-                      <span className="font-bold text-black">
+                    <div className="flex items-center gap-3 sm:gap-4">
+                      <button
+                        type="button"
+                        onClick={() => modificarStock(item.talla, "RESTAR")}
+                        disabled={
+                          item.cantidad <= 0 ||
+                          stockModificando === item.talla
+                        }
+                        className="w-9 h-9 flex items-center justify-center rounded-lg bg-red-100 text-red-700 hover:bg-red-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                        title="Disminuir stock"
+                      >
+                        <IoRemoveOutline size={22} />
+                      </button>
+
+                      <span className="font-bold text-black text-lg min-w-8 text-center">
                         {item.cantidad}
                       </span>
+
+                      <button
+                        type="button"
+                        onClick={() => modificarStock(item.talla, "SUMAR")}
+                        disabled={stockModificando === item.talla}
+                        className="w-9 h-9 flex items-center justify-center rounded-lg bg-green-100 text-green-700 hover:bg-green-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                        title="Aumentar stock"
+                      >
+                        <IoAddOutline size={22} />
+                      </button>
                     </div>
-                  ))
-                )}
-              </div>
+                  </div>
+                ))
+              )}
+            </div>
+
 
             </div>
              {/* MOTIVO DEL CAMBIO DE STOCK */}
